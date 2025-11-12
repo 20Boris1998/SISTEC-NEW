@@ -1,0 +1,24 @@
+Options -Indexes
+
+RewriteEngine On
+RewriteBase /sistemap/public/
+
+# Security headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "no-referrer"
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # CSP: scripts solo de 'self' y cdnjs.cloudflare.com; estilos permiten inline temporalmente
+  Header set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdnjs.cloudflare.com; font-src 'self' data:;"
+  # HSTS solo cuando HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+# Si el archivo o directorio existe, servirlo directamente
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Enrutar todo lo demás a index.php
+RewriteRule ^ index.php [QSA,L]
